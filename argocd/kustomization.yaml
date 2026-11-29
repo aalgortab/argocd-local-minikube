@@ -1,0 +1,5 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - https://raw.githubusercontent.com/argoproj/argo-cd/ae2e784222a61b03f1d7f80f7698002a2ee0d038/manifests/install.yaml
+  - dashboard-service.yaml

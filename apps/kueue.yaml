@@ -1,0 +1,21 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kueue
+  namespace: argocd
+spec:
+  destination:
+    namespace: kueue-system
+    server: https://kubernetes.default.svc
+  project: default
+  source:
+    chart: kueue
+    helm:
+      releaseName: kueue
+    repoURL: registry.k8s.io/kueue/charts
+    targetRevision: 0.20.8
+  syncPolicy:
+    automated: {}
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
