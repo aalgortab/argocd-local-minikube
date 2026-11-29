@@ -3,6 +3,8 @@ kind: Service
 metadata:
   name: argocd-local-dashboard
   namespace: argocd
+  labels:
+    app.kubernetes.io/part-of: argocd
 spec:
   type: NodePort
   selector:
