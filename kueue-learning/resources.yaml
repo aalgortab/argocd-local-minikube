@@ -1,0 +1,70 @@
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ResourceFlavor
+metadata:
+  name: learning-cpu
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: ClusterQueue
+metadata:
+  name: learning-cluster-queue
+spec:
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: kueue-learning
+  resourceGroups:
+    - coveredResources: ["cpu", "memory"]
+      flavors:
+        - name: learning-cpu
+          resources:
+            - name: cpu
+              nominalQuota: 100m
+            - name: memory
+              nominalQuota: 64Mi
+---
+apiVersion: kueue.x-k8s.io/v1beta2
+kind: LocalQueue
+metadata:
+  name: learning-queue
+  namespace: kueue-learning
+spec:
+  clusterQueue: learning-cluster-queue
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: learning-job-one
+  namespace: kueue-learning
+  labels:
+    kueue.x-k8s.io/queue-name: learning-queue
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "echo Started; sleep 300; echo Finished"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 32Mi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: learning-job-two
+  namespace: kueue-learning
+  labels:
+    kueue.x-k8s.io/queue-name: learning-queue
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "echo Started; sleep 300; echo Finished"]
+          resources:
+            requests:
+              cpu: 100m
+              memory: 32Mi
